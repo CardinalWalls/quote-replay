@@ -1,0 +1,18 @@
+{
+  "buyer": "desk-1",
+  "items": [
+    {"line": "A", "item": "毛巾", "owner": "desk-1", "spec": "40x70cm"},
+    {"line": "B", "item": "玻璃杯", "owner": "desk-1", "spec": "300mL"},
+    {"line": "C", "item": "枕套", "owner": "desk-2", "spec": "50x70cm"}
+  ],
+  "quotes": [
+    {"id": "Q1", "line": "A", "vendor": "V1", "spec": "40x70cm", "cents": 1200},
+    {"id": "Q2", "line": "A", "vendor": "V2", "spec": "40x70cm", "cents": 1200},
+    {"id": "Q3", "line": "B", "vendor": "V3", "spec": "300mL", "cents": 650}
+  ],
+  "changes": {
+    "reassigned": {"line": "A", "owner": "desk-2"},
+    "revised": {"line": "A", "spec": "40x80cm"},
+    "requote": {"id": "Q4", "line": "A", "vendor": "V1", "spec": "40x80cm", "cents": 1200}
+  }
+}
