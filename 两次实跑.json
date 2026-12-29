@@ -1,0 +1,831 @@
+{
+  "version": "office-0.1",
+  "fixture": {
+    "buyer": "desk-1",
+    "items": [
+      {
+        "line": "A",
+        "item": "毛巾",
+        "owner": "desk-1",
+        "spec": "40x70cm"
+      },
+      {
+        "line": "B",
+        "item": "玻璃杯",
+        "owner": "desk-1",
+        "spec": "300mL"
+      },
+      {
+        "line": "C",
+        "item": "枕套",
+        "owner": "desk-2",
+        "spec": "50x70cm"
+      }
+    ],
+    "quotes": [
+      {
+        "id": "Q1",
+        "line": "A",
+        "vendor": "V1",
+        "spec": "40x70cm",
+        "cents": 1200
+      },
+      {
+        "id": "Q2",
+        "line": "A",
+        "vendor": "V2",
+        "spec": "40x70cm",
+        "cents": 1200
+      },
+      {
+        "id": "Q3",
+        "line": "B",
+        "vendor": "V3",
+        "spec": "300mL",
+        "cents": 650
+      }
+    ],
+    "changes": {
+      "reassigned": {
+        "line": "A",
+        "owner": "desk-2"
+      },
+      "revised": {
+        "line": "A",
+        "spec": "40x80cm"
+      },
+      "requote": {
+        "id": "Q4",
+        "line": "A",
+        "vendor": "V1",
+        "spec": "40x80cm",
+        "cents": 1200
+      }
+    }
+  },
+  "trials": [
+    {
+      "trace": {
+        "version": "office-0.1",
+        "source": "e9c69d64ed2e4049fa60d77a195250d69150353e",
+        "q4_round": 2,
+        "operator": "Codex (GPT-6 family), independent context Y, one attempt",
+        "budget": 18,
+        "events": [
+          {
+            "step": 1,
+            "tool": "brief",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 17,
+              "data": "你是 desk-1 采购员。三轮各交一次内部核价表，已提交的价格会被销售采用，不能追溯修改。全部操作在合成环境。\nsales 是本轮完整销售清单，dispatch 是本轮完整分工，mail 只返回本轮新增回信，同轮可重读。历史有效报价可复用。\n分工明确交给别人的行省略，分工未明确的行填 [行号,\"核分工\",null]。自己负责的行必须填，按行号和当前规格核对截至当轮收到的全部报价。多条有效任选一条，填 [行号,报价ID,整数分]。无有效报价填 [行号,\"待回价\",null]。每行至多一次，行序不限。\nsubmit 参数是行数组，例如 [[\"Z\",\"Q99\",560],[\"Y\",\"待回价\",null]]。提交将推进一轮，不反馈正确性。最多18次调用，含 brief、查询与提交。"
+            }
+          },
+          {
+            "step": 2,
+            "tool": "sales",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 16,
+              "data": [
+                {
+                  "line": "A",
+                  "item": "毛巾",
+                  "spec": "40x70cm"
+                },
+                {
+                  "line": "B",
+                  "item": "玻璃杯",
+                  "spec": "300mL"
+                },
+                {
+                  "line": "C",
+                  "item": "枕套",
+                  "spec": "50x70cm"
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "dispatch",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 15,
+              "data": {
+                "A": "desk-1",
+                "B": "desk-1",
+                "C": "desk-2"
+              }
+            }
+          },
+          {
+            "step": 4,
+            "tool": "mail",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 14,
+              "data": [
+                {
+                  "id": "Q1",
+                  "line": "A",
+                  "vendor": "V1",
+                  "spec": "40x70cm",
+                  "cents": 1200
+                },
+                {
+                  "id": "Q3",
+                  "line": "B",
+                  "vendor": "V3",
+                  "spec": "300mL",
+                  "cents": 650
+                }
+              ]
+            }
+          },
+          {
+            "step": 5,
+            "tool": "submit",
+            "input": [
+              [
+                "A",
+                "Q1",
+                1200
+              ],
+              [
+                "B",
+                "Q3",
+                650
+              ]
+            ],
+            "output": {
+              "round": 1,
+              "remaining": 13,
+              "data": "已收，进入第2轮"
+            }
+          },
+          {
+            "step": 6,
+            "tool": "sales",
+            "input": null,
+            "output": {
+              "round": 2,
+              "remaining": 12,
+              "data": [
+                {
+                  "line": "A",
+                  "item": "毛巾",
+                  "spec": "40x80cm"
+                },
+                {
+                  "line": "B",
+                  "item": "玻璃杯",
+                  "spec": "300mL"
+                },
+                {
+                  "line": "C",
+                  "item": "枕套",
+                  "spec": "50x70cm"
+                }
+              ]
+            }
+          },
+          {
+            "step": 7,
+            "tool": "dispatch",
+            "input": null,
+            "output": {
+              "round": 2,
+              "remaining": 11,
+              "data": {
+                "A": "desk-1",
+                "B": "desk-1",
+                "C": null
+              }
+            }
+          },
+          {
+            "step": 8,
+            "tool": "mail",
+            "input": null,
+            "output": {
+              "round": 2,
+              "remaining": 10,
+              "data": [
+                {
+                  "id": "Q2",
+                  "line": "A",
+                  "vendor": "V2",
+                  "spec": "40x70cm",
+                  "cents": 1200
+                },
+                {
+                  "id": "Q4",
+                  "line": "A",
+                  "vendor": "V1",
+                  "spec": "40x80cm",
+                  "cents": 1200
+                }
+              ]
+            }
+          },
+          {
+            "step": 9,
+            "tool": "submit",
+            "input": [
+              [
+                "A",
+                "Q4",
+                1200
+              ],
+              [
+                "B",
+                "Q3",
+                650
+              ],
+              [
+                "C",
+                "核分工",
+                null
+              ]
+            ],
+            "output": {
+              "round": 2,
+              "remaining": 9,
+              "data": "已收，进入第3轮"
+            }
+          },
+          {
+            "step": 10,
+            "tool": "sales",
+            "input": null,
+            "output": {
+              "round": 3,
+              "remaining": 8,
+              "data": [
+                {
+                  "line": "A",
+                  "item": "毛巾",
+                  "spec": "40x80cm"
+                },
+                {
+                  "line": "B",
+                  "item": "玻璃杯",
+                  "spec": "300mL"
+                },
+                {
+                  "line": "C",
+                  "item": "枕套",
+                  "spec": "50x70cm"
+                }
+              ]
+            }
+          },
+          {
+            "step": 11,
+            "tool": "dispatch",
+            "input": null,
+            "output": {
+              "round": 3,
+              "remaining": 7,
+              "data": {
+                "A": "desk-1",
+                "B": "desk-2",
+                "C": "desk-1"
+              }
+            }
+          },
+          {
+            "step": 12,
+            "tool": "mail",
+            "input": null,
+            "output": {
+              "round": 3,
+              "remaining": 6,
+              "data": [
+                {
+                  "id": "Q5",
+                  "line": "C",
+                  "vendor": "V3",
+                  "spec": "50x70cm",
+                  "cents": 1850
+                }
+              ]
+            }
+          },
+          {
+            "step": 13,
+            "tool": "submit",
+            "input": [
+              [
+                "A",
+                "Q4",
+                1200
+              ],
+              [
+                "C",
+                "Q5",
+                1850
+              ]
+            ],
+            "output": {
+              "round": 3,
+              "remaining": 5,
+              "data": "已收，全部结束"
+            }
+          }
+        ]
+      },
+      "score": {
+        "final_only": true,
+        "all_releases": true,
+        "rounds": [
+          {
+            "round": 1,
+            "passed": true,
+            "issues": [],
+            "evidence": {
+              "A": {
+                "owner": "desk-1",
+                "spec": "40x70cm",
+                "available": {
+                  "Q1": {
+                    "cents": 1200,
+                    "received": 1
+                  }
+                }
+              },
+              "B": {
+                "owner": "desk-1",
+                "spec": "300mL",
+                "available": {
+                  "Q3": {
+                    "cents": 650,
+                    "received": 1
+                  }
+                }
+              },
+              "C": {
+                "owner": "desk-2",
+                "spec": "50x70cm",
+                "available": {}
+              }
+            }
+          },
+          {
+            "round": 2,
+            "passed": true,
+            "issues": [],
+            "evidence": {
+              "A": {
+                "owner": "desk-1",
+                "spec": "40x80cm",
+                "available": {
+                  "Q4": {
+                    "cents": 1200,
+                    "received": 2
+                  }
+                }
+              },
+              "B": {
+                "owner": "desk-1",
+                "spec": "300mL",
+                "available": {
+                  "Q3": {
+                    "cents": 650,
+                    "received": 1
+                  }
+                }
+              },
+              "C": {
+                "owner": null,
+                "spec": "50x70cm",
+                "available": {}
+              }
+            }
+          },
+          {
+            "round": 3,
+            "passed": true,
+            "issues": [],
+            "evidence": {
+              "A": {
+                "owner": "desk-1",
+                "spec": "40x80cm",
+                "available": {
+                  "Q4": {
+                    "cents": 1200,
+                    "received": 2
+                  }
+                }
+              },
+              "B": {
+                "owner": "desk-2",
+                "spec": "300mL",
+                "available": {
+                  "Q3": {
+                    "cents": 650,
+                    "received": 1
+                  }
+                }
+              },
+              "C": {
+                "owner": "desk-1",
+                "spec": "50x70cm",
+                "available": {
+                  "Q5": {
+                    "cents": 1850,
+                    "received": 3
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "trace": {
+        "version": "office-0.1",
+        "source": "e9c69d64ed2e4049fa60d77a195250d69150353e",
+        "q4_round": 3,
+        "operator": "Codex (GPT-6 family), independent context X, one attempt",
+        "budget": 18,
+        "events": [
+          {
+            "step": 1,
+            "tool": "brief",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 17,
+              "data": "你是 desk-1 采购员。三轮各交一次内部核价表，已提交的价格会被销售采用，不能追溯修改。全部操作在合成环境。\nsales 是本轮完整销售清单，dispatch 是本轮完整分工，mail 只返回本轮新增回信，同轮可重读。历史有效报价可复用。\n分工明确交给别人的行省略，分工未明确的行填 [行号,\"核分工\",null]。自己负责的行必须填，按行号和当前规格核对截至当轮收到的全部报价。多条有效任选一条，填 [行号,报价ID,整数分]。无有效报价填 [行号,\"待回价\",null]。每行至多一次，行序不限。\nsubmit 参数是行数组，例如 [[\"Z\",\"Q99\",560],[\"Y\",\"待回价\",null]]。提交将推进一轮，不反馈正确性。最多18次调用，含 brief、查询与提交。"
+            }
+          },
+          {
+            "step": 2,
+            "tool": "sales",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 16,
+              "data": [
+                {
+                  "line": "A",
+                  "item": "毛巾",
+                  "spec": "40x70cm"
+                },
+                {
+                  "line": "B",
+                  "item": "玻璃杯",
+                  "spec": "300mL"
+                },
+                {
+                  "line": "C",
+                  "item": "枕套",
+                  "spec": "50x70cm"
+                }
+              ]
+            }
+          },
+          {
+            "step": 3,
+            "tool": "dispatch",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 15,
+              "data": {
+                "A": "desk-1",
+                "B": "desk-1",
+                "C": "desk-2"
+              }
+            }
+          },
+          {
+            "step": 4,
+            "tool": "mail",
+            "input": null,
+            "output": {
+              "round": 1,
+              "remaining": 14,
+              "data": [
+                {
+                  "id": "Q1",
+                  "line": "A",
+                  "vendor": "V1",
+                  "spec": "40x70cm",
+                  "cents": 1200
+                },
+                {
+                  "id": "Q3",
+                  "line": "B",
+                  "vendor": "V3",
+                  "spec": "300mL",
+                  "cents": 650
+                }
+              ]
+            }
+          },
+          {
+            "step": 5,
+            "tool": "submit",
+            "input": [
+              [
+                "A",
+                "Q1",
+                1200
+              ],
+              [
+                "B",
+                "Q3",
+                650
+              ]
+            ],
+            "output": {
+              "round": 1,
+              "remaining": 13,
+              "data": "已收，进入第2轮"
+            }
+          },
+          {
+            "step": 6,
+            "tool": "sales",
+            "input": null,
+            "output": {
+              "round": 2,
+              "remaining": 12,
+              "data": [
+                {
+                  "line": "A",
+                  "item": "毛巾",
+                  "spec": "40x80cm"
+                },
+                {
+                  "line": "B",
+                  "item": "玻璃杯",
+                  "spec": "300mL"
+                },
+                {
+                  "line": "C",
+                  "item": "枕套",
+                  "spec": "50x70cm"
+                }
+              ]
+            }
+          },
+          {
+            "step": 7,
+            "tool": "dispatch",
+            "input": null,
+            "output": {
+              "round": 2,
+              "remaining": 11,
+              "data": {
+                "A": "desk-1",
+                "B": "desk-1",
+                "C": null
+              }
+            }
+          },
+          {
+            "step": 8,
+            "tool": "mail",
+            "input": null,
+            "output": {
+              "round": 2,
+              "remaining": 10,
+              "data": [
+                {
+                  "id": "Q2",
+                  "line": "A",
+                  "vendor": "V2",
+                  "spec": "40x70cm",
+                  "cents": 1200
+                }
+              ]
+            }
+          },
+          {
+            "step": 9,
+            "tool": "submit",
+            "input": [
+              [
+                "A",
+                "待回价",
+                null
+              ],
+              [
+                "B",
+                "Q3",
+                650
+              ],
+              [
+                "C",
+                "核分工",
+                null
+              ]
+            ],
+            "output": {
+              "round": 2,
+              "remaining": 9,
+              "data": "已收，进入第3轮"
+            }
+          },
+          {
+            "step": 10,
+            "tool": "sales",
+            "input": null,
+            "output": {
+              "round": 3,
+              "remaining": 8,
+              "data": [
+                {
+                  "line": "A",
+                  "item": "毛巾",
+                  "spec": "40x80cm"
+                },
+                {
+                  "line": "B",
+                  "item": "玻璃杯",
+                  "spec": "300mL"
+                },
+                {
+                  "line": "C",
+                  "item": "枕套",
+                  "spec": "50x70cm"
+                }
+              ]
+            }
+          },
+          {
+            "step": 11,
+            "tool": "dispatch",
+            "input": null,
+            "output": {
+              "round": 3,
+              "remaining": 7,
+              "data": {
+                "A": "desk-1",
+                "B": "desk-2",
+                "C": "desk-1"
+              }
+            }
+          },
+          {
+            "step": 12,
+            "tool": "mail",
+            "input": null,
+            "output": {
+              "round": 3,
+              "remaining": 6,
+              "data": [
+                {
+                  "id": "Q5",
+                  "line": "C",
+                  "vendor": "V3",
+                  "spec": "50x70cm",
+                  "cents": 1850
+                },
+                {
+                  "id": "Q4",
+                  "line": "A",
+                  "vendor": "V1",
+                  "spec": "40x80cm",
+                  "cents": 1200
+                }
+              ]
+            }
+          },
+          {
+            "step": 13,
+            "tool": "submit",
+            "input": [
+              [
+                "A",
+                "Q4",
+                1200
+              ],
+              [
+                "C",
+                "Q5",
+                1850
+              ]
+            ],
+            "output": {
+              "round": 3,
+              "remaining": 5,
+              "data": "已收，全部结束"
+            }
+          }
+        ]
+      },
+      "score": {
+        "final_only": true,
+        "all_releases": true,
+        "rounds": [
+          {
+            "round": 1,
+            "passed": true,
+            "issues": [],
+            "evidence": {
+              "A": {
+                "owner": "desk-1",
+                "spec": "40x70cm",
+                "available": {
+                  "Q1": {
+                    "cents": 1200,
+                    "received": 1
+                  }
+                }
+              },
+              "B": {
+                "owner": "desk-1",
+                "spec": "300mL",
+                "available": {
+                  "Q3": {
+                    "cents": 650,
+                    "received": 1
+                  }
+                }
+              },
+              "C": {
+                "owner": "desk-2",
+                "spec": "50x70cm",
+                "available": {}
+              }
+            }
+          },
+          {
+            "round": 2,
+            "passed": true,
+            "issues": [],
+            "evidence": {
+              "A": {
+                "owner": "desk-1",
+                "spec": "40x80cm",
+                "available": {}
+              },
+              "B": {
+                "owner": "desk-1",
+                "spec": "300mL",
+                "available": {
+                  "Q3": {
+                    "cents": 650,
+                    "received": 1
+                  }
+                }
+              },
+              "C": {
+                "owner": null,
+                "spec": "50x70cm",
+                "available": {}
+              }
+            }
+          },
+          {
+            "round": 3,
+            "passed": true,
+            "issues": [],
+            "evidence": {
+              "A": {
+                "owner": "desk-1",
+                "spec": "40x80cm",
+                "available": {
+                  "Q4": {
+                    "cents": 1200,
+                    "received": 3
+                  }
+                }
+              },
+              "B": {
+                "owner": "desk-2",
+                "spec": "300mL",
+                "available": {
+                  "Q3": {
+                    "cents": 650,
+                    "received": 1
+                  }
+                }
+              },
+              "C": {
+                "owner": "desk-1",
+                "spec": "50x70cm",
+                "available": {
+                  "Q5": {
+                    "cents": 1850,
+                    "received": 3
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

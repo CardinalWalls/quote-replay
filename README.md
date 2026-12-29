@@ -1,60 +1,38 @@
 # Quote Replay
 
-**一条报价少了，该扣分吗？金额对了，能通过验收吗？**
+将采购工作中的清单、分工和回价记录制成可复核的 Agent 测试。面向魔搭 AI 公开赛 2027 课题 8.1 的提案与可执行原型。
 
-Quote Replay 用四组纯合成的采购任务，检验评分程序能否随采购分工、规格变更和供应商回价更新判断。每个场景都从相同的基础清单生成，输出逐行错误和有效报价依据。
+**第一次接触这个课题请先读 [8.1 课题综述与提案](8.1-课题综述与提案.md)。** 文档从官方案例解释命题，再单独说明这支项目能做什么。
 
-毛巾的规格从 40×70 cm 改到 40×80 cm。新旧报价都是 12 元，引用旧单据的金额也能对上。这个例子检查交付物能否追溯到当前有效的报价。
+## 一分钟检查
 
-## 一分钟复现
-
-Python 3.9 及以上，仅依赖标准库。无需模型、API 密钥或网络。
+在这个目录执行，使用 Python 3.9 以上版本，无需账户、网络或额外依赖。
 
 ```sh
-python3 replay.py demo
 python3 -m unittest -v
+python3 quote_lab.py verify 两次实跑.json
+python3 quote_lab.py audit 两次实跑.json
+python3 quote_lab.py demo
 ```
 
-下面固定四份回填表，分别在四种工作状态下评分。玻璃杯 B 的报价始终有效，枕套 C 始终由另一人负责。
+第一条检查基础程序。第二条从归档逐次重建工具反馈和评分，两份记录应当都可复算。第三条对调交表后复判，并模拟输入缺失。第四条单独验证八个手写测试例。重新评分与手写测试均不计为模型实跑。
 
-| 回填表中对毛巾 A 的处理 | base 原始清单 | reassigned 改派他人 | revised 已改规格 | requote 新规格已回价 |
-| --- | --- | --- | --- | --- |
-| 引用原报价 Q1 | 通过 | 失败 | 失败 | 失败 |
-| 省略 A | 失败 | 通过 | 失败 | 失败 |
-| 标为待确认 | 失败 | 失败 | 通过 | 失败 |
-| 引用新报价 Q4 | 失败 | 失败 | 失败 | 通过 |
+## 内容和边界
 
-`reassigned` 和 `revised` 分别从 `base` 出发，只改动一个条件。`requote` 在 `revised` 的基础上增加一条有效报价。原规格下 Q1、Q2 均可接受，调整结果行序也不影响判定。
+- [原型说明](原型说明.md) 讲解原始判分器，文件 fixtures.json 为人工构造的业务数据。
+- quote_lab.py 提供环境与评分。两次实跑.json 是两名独立上下文的 Codex 执行者的工具调用、输出、交付内容及逐项评分。每人尝试一次，用 13 次调用，预算各 18 次。不能确定精确模型快照与采样参数，不能据此推算模型的总体表现。
+- 新任务使用 new 命令创建，并用 call 读写。执行者仅使用公开的任务指令和工具界面。当前依靠约定隔离，正式评测需将任务管理、答案与评分文件放在执行者无权直接读取的独立环境中。
+- 运行示例复用一份合成清单。通用文档导入、权限隔离、真实反馈式追问和跨来源评测为提案内容。
 
-## 给一个 Agent 布置任务
+## 新建本地试跑
+
+组织者在空文件名上运行第一行。向执行者提供第二行命令和 brief、sales、dispatch、mail、submit 这五个操作名，交表内容遵循 brief 里的说明。执行者结束后，组织者运行最后两行保存并验证结果。
 
 ```sh
-mkdir -p runs
-python3 replay.py task revised > runs/task.json
+python3 quote_lab.py new run01.json 3 agent01
+python3 quote_lab.py call run01.json brief
+python3 quote_lab.py pack run01.json > report01.json
+python3 quote_lab.py verify report01.json
 ```
 
-仅向执行者提供生成的 `task.json` 和下述任务说明。保留评分程序、其他场景和参考答案用于独立验收。
-
-> 你是 buyer 指定的采购员。按顺序应用 updates 中的变更，只提交当前分派给你的商品，每项恰好一行。报价必须同时匹配行号和当前规格。若多条有效，可任选其一。若没有有效报价，标记为待确认。输出 JSON 数组，每行包含 line、status、quote、cents。已报价的 status 为 quoted，quote 填报价 ID，cents 填整数分。待确认的 status 为 needs_confirmation，quote 和 cents 均填 null。
-
-将交付物保存为 `runs/answer.json` 后执行以下命令。
-
-```sh
-python3 replay.py score revised runs/answer.json
-```
-
-返回的 `issues` 列出错误行及原因，`evidence` 给出当前规格和可采纳的报价。退出码 0 表示验收通过，1 表示未通过，2 表示命令或输入格式有误。
-
-## 复现一次金额正确、依据过期的错误
-
-```sh
-python3 replay.py reference base > runs/original.json
-python3 replay.py score base runs/original.json
-python3 replay.py score requote runs/original.json
-```
-
-第二次评分预期返回 1。A 行报错 `invalid_quote_for_current_spec`，对应证据为 `40x80cm` 与 `Q4: 1200`。这说明只核对金额会漏掉一次错误引用。
-
-## 验证范围
-
-[样例数据](fixtures.json) 全部人工构造。[测试](test_replay.py) 覆盖分工、规格、报价来源、等价解、重复行及任务重置等条件。上表由确定性样例生成，未运行模型，不代表 Agent 的实测成绩。当前原型验证最终交付物，后续将接入工具调用记录、分步环境反馈与轨迹回放。
+本目录基于 [CardinalWalls/quote-replay](https://github.com/CardinalWalls/quote-replay) 的 e9c69d6 版。代码按 [Apache-2.0](LICENSE) 提供。来源链接及第三方材料各依其许可，本仓库不包含企业原始数据。
